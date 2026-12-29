@@ -1,0 +1,11 @@
+# Artes e projetos do usuário nunca entram no repositório
+*.halftone
+artes/
+teste*/
+*.png
+*.jpg
+*.jpeg
+*.webp
+!icone.svg
+.DS_Store
+Thumbs.db

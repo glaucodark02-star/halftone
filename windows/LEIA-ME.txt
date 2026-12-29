@@ -1,0 +1,15 @@
+HALFTONE — como instalar (1 minuto)
+
+1. Extraia esta pasta em qualquer lugar (Downloads serve).
+2. Clique duas vezes em INSTALAR.bat.
+3. Pronto: aparece o atalho "Halftone" na Área de Trabalho
+   e no Menu Iniciar. Clique duas vezes pra abrir.
+
+Não pede senha, não instala programa pesado e não usa internet:
+suas artes nunca saem do seu computador.
+Ele abre em janela própria usando o Microsoft Edge que já vem no Windows.
+
+Pra remover: clique duas vezes em desinstalar.bat dentro da pasta
+%LOCALAPPDATA%\Halftone (ou apague o atalho e essa pasta).
+
+Uso pessoal.

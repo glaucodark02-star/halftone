@@ -1,0 +1,12 @@
+{
+  "name": "Halftone",
+  "short_name": "Halftone",
+  "description": "Arte pronta pra impressão DTF, tudo no seu PC",
+  "lang": "pt-BR",
+  "start_url": "index.html",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#17171a",
+  "theme_color": "#17171a",
+  "icons": [{ "src": "icone.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

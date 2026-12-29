@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#17171a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<title>Halftone — arte pronta pra impressão DTF</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#17171a;--panel:#212125;--panel2:#26262c;--line:#35353d;--txt:#f0f0f2;--mut:#a7a7b0;--acc:#e8b33d;--acc2:#111;--ok:#7dd87d;--warn:#ffcf6e;--bad:#ff8a8a}
+html,body{height:100%}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--txt);margin:0;display:flex;flex-direction:column;overflow:hidden}
+/* ===== Topo ===== */
+header{display:flex;align-items:center;gap:10px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap;z-index:5}
+.brand{font-size:19px;font-weight:800;letter-spacing:.2px;margin-right:6px;white-space:nowrap}
+.brand span{color:var(--acc)}
+.brand small{display:block;font-size:11px;font-weight:500;color:var(--mut);letter-spacing:0}
+.topbtn{display:inline-flex;align-items:center;gap:7px;font-size:15px;font-weight:700;padding:10px 14px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);cursor:pointer}
+.topbtn:hover:not(:disabled){border-color:#55555f}
+.topbtn:disabled{opacity:.4;cursor:not-allowed}
+.topbtn svg{width:17px;height:17px;flex:none}
+.topbtn.primary{background:var(--acc);color:var(--acc2);border-color:var(--acc)}
+.topsize{display:flex;align-items:center;gap:7px;white-space:nowrap;margin-left:auto;font-size:14px;color:var(--mut);font-weight:600}
+.topsize input{width:76px;font-size:16px;font-weight:700;padding:9px;border-radius:8px;border:1px solid var(--line);background:#1b1b1f;color:var(--txt);text-align:center}
+/* ===== Estrutura ===== */
+main{flex:1;display:grid;grid-template-columns:176px 1fr 330px;min-height:0}
+/* Esquerda: passos */
+nav.steps{background:var(--panel);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:10px}
+.stepbtn{display:flex;align-items:center;gap:11px;text-align:left;font-size:16px;font-weight:700;line-height:1.2;padding:16px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--mut);cursor:pointer;width:100%}
+.stepbtn .num{flex:none;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:#33333b;color:var(--txt);font-size:16px;font-weight:800}
+.stepbtn small{display:block;font-size:12px;font-weight:500;color:var(--mut);margin-top:2px}
+.stepbtn:hover{border-color:#55555f;color:var(--txt)}
+.stepbtn.on{background:#2e2a1e;border-color:var(--acc);color:var(--txt)}
+.stepbtn.on .num{background:var(--acc);color:var(--acc2)}
+nav.steps .hint{margin-top:auto;font-size:12px;color:var(--mut);line-height:1.45;padding:0 4px}
+/* Centro: arte */
+section.stage{overflow:auto;padding:18px;display:flex;flex-direction:column;align-items:center;gap:14px;background:radial-gradient(1200px 700px at 50% 0%,#1e1e23,#17171a)}
+.stageWrap{position:relative;width:100%;max-width:980px;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:repeating-conic-gradient(#2a2a2e 0 25%,#222227 0 50%) 0 0/26px 26px;touch-action:none;user-select:none;cursor:ew-resize}
+.stageWrap canvas{display:block;width:100%;height:auto}
+#prevBefore{position:absolute;inset:0;height:100%}
+.cmpHandle{position:absolute;top:0;bottom:0;width:3px;background:var(--acc);transform:translateX(-50%);pointer-events:none;z-index:3}
+.cmpHandle::after{content:"◂ ▸";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:var(--acc);color:var(--acc2);font-size:13px;font-weight:800;padding:7px 9px;border-radius:20px;white-space:nowrap}
+.cmpTag{position:absolute;top:10px;z-index:2;background:rgba(0,0,0,.65);color:#fff;font-size:12px;font-weight:800;letter-spacing:.6px;padding:5px 10px;border-radius:7px;pointer-events:none}
+#tagBefore{left:10px}#tagAfter{right:10px}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:40px 20px;background:rgba(23,23,26,.88);cursor:pointer;z-index:4}
+.empty b{font-size:21px}.empty span{color:var(--mut);font-size:15px}
+.stageWrap.dragover{outline:3px dashed var(--acc);outline-offset:-8px}
+.stageWrap.noart .cmpTag,.stageWrap.noart .cmpHandle{display:none}
+.zoomBox{width:100%;max-width:980px}
+.zoomBox p{margin:0 0 7px;color:var(--mut);font-size:13px;font-weight:600}
+#zoom{width:100%;max-width:640px;height:auto;display:block;border:1px solid var(--line);border-radius:10px;image-rendering:pixelated;background:#222}
+/* Direita: controles do passo */
+aside.panel{background:var(--panel);border-left:1px solid var(--line);overflow-y:auto;padding:18px}
+.panelPage{display:none}.panelPage.on{display:block}
+.panelPage h2{font-size:19px;margin:0 0 4px}
+.panelPage .sub{color:var(--mut);font-size:13.5px;line-height:1.45;margin:0 0 8px}
+label{display:block;margin:15px 0 5px;font-weight:700;font-size:14.5px}
+label small,small.hint{color:var(--mut);font-weight:400;display:block;margin-top:3px;line-height:1.4}
+select,input[type=number],input[type=text]{font-size:16px;padding:10px;border-radius:8px;border:1px solid var(--line);background:#1b1b1f;color:var(--txt);width:100%}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+input[type=color]{width:70px;height:42px;background:#1b1b1f;border:1px solid var(--line);border-radius:8px;padding:3px}
+button.act{width:100%;font-size:16.5px;padding:14px 16px;border:0;border-radius:10px;background:var(--acc);color:var(--acc2);font-weight:800;cursor:pointer;margin-top:16px}
+button.sec{width:100%;font-size:15.5px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font-weight:700;cursor:pointer;margin-top:10px}
+button.act:disabled,button.sec:disabled{opacity:.42;cursor:not-allowed}
+.btnrow{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.btnrow button{margin-top:10px}
+.next{margin-top:22px!important}
+#drop{border:2px dashed #5a5a64;border-radius:12px;padding:26px 14px;text-align:center;cursor:pointer;font-size:16.5px;font-weight:700;line-height:1.4}
+#drop.on{border-color:var(--acc);background:#2e2a1e}
+#drop small{display:block;color:var(--mut);font-weight:500;font-size:13px;margin-top:4px}
+#origInfo{color:var(--mut);font-size:13.5px;line-height:1.5}
+#svgPrev{background:#fff;border-radius:10px;margin-top:12px;overflow:hidden}
+#svgPrev:empty{display:none}
+#check{background:#141417;border:1px solid var(--line);border-radius:10px;padding:13px;white-space:pre-line;margin-top:14px;font-size:14.5px;line-height:1.55}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.note{color:var(--mut);font-size:13px;line-height:1.5;margin-top:16px}
+.premium{border:1px solid #4a4028;background:#221f18;border-radius:12px;padding:14px;margin-top:18px}
+.premium h3{margin:0 0 4px;font-size:16px;color:var(--acc)}
+.premium p{margin:0;color:var(--mut);font-size:13px;line-height:1.45}
+.swatches{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.sw{width:38px;height:38px;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+#mockPrev{width:100%;border-radius:10px;margin-top:10px;display:none}
+.checkline{display:flex;align-items:center;gap:9px;font-weight:700;margin-top:12px}
+.checkline input{width:22px;height:22px;accent-color:var(--acc)}
+/* Rodapé: checagem ao vivo */
+footer{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:9px 16px;background:var(--panel);border-top:1px solid var(--line);font-size:14.5px;font-weight:600}
+footer .item{color:var(--mut)}footer .item b{color:var(--txt)}
+#liveStatus{margin-left:auto;font-weight:800}
+@media(max-width:980px){
+ body{overflow:auto}
+ main{grid-template-columns:1fr;grid-template-rows:auto auto auto}
+ nav.steps{flex-direction:row;flex-wrap:wrap;border-right:0;border-bottom:1px solid var(--line)}
+ .stepbtn{flex:1;min-width:140px;padding:12px}
+ nav.steps .hint{display:none}
+ aside.panel{border-left:0;border-top:1px solid var(--line);overflow:visible}
+ .topsize{margin-left:0}
+}
+</style></head><body>
+<header>
+ <div class="brand">Half<span>tone</span><small>arte pronta pra impressão DTF · tudo no seu PC</small></div>
+ <button class="topbtn" id="openBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>Abrir arte</button>
+ <button class="topbtn" id="topUndo" disabled title="Desfazer (Ctrl+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg>Desfazer</button>
+ <button class="topbtn" id="topRedo" disabled title="Refazer (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg>Refazer</button>
+ <div class="topsize">Largura da estampa
+  <input type="number" id="widthCm" value="28" min="3" max="34" step="0.5"> cm
+ </div>
+ <button class="topbtn primary" id="topDl" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>Baixar PNG</button>
+</header>
+<main>
+<nav class="steps" aria-label="Passos">
+ <button class="stepbtn on" data-step="1"><span class="num">1</span><span>Arte<small>abrir e ajustar</small></span></button>
+ <button class="stepbtn" data-step="2"><span class="num">2</span><span>Melhorar / Vetorizar<small>limpar ou virar curva</small></span></button>
+ <button class="stepbtn" data-step="3"><span class="num">3</span><span>Halftone<small>pontinhos do DTF</small></span></button>
+ <button class="stepbtn" data-step="4"><span class="num">4</span><span>Imprimir<small>conferir e baixar</small></span></button>
+ <p class="hint">Siga os passos de cima pra baixo. A arte nunca sai do seu computador: nada sobe pra internet. Uso pessoal.</p>
+</nav>
+
+<section class="stage">
+ <div class="stageWrap noart" id="stageWrap">
+  <canvas id="prev" width="980" height="620"></canvas>
+  <canvas id="prevBefore" width="980" height="620"></canvas>
+  <span class="cmpTag" id="tagBefore">ANTES</span>
+  <span class="cmpTag" id="tagAfter">DEPOIS</span>
+  <div class="cmpHandle" id="cmpHandle" style="left:50%"></div>
+  <div class="empty" id="emptyState"><b>Arraste sua arte aqui</b><span>ou clique pra escolher · PNG, JPG ou WebP<br>pode arrastar várias de uma vez (lote)</span></div>
+ </div>
+ <div class="zoomBox">
+  <p>Zoom no ponto — clique na arte pra ver os pontinhos de perto · arraste a linha amarela pra comparar antes/depois</p>
+  <canvas id="zoom" width="640" height="300"></canvas>
+ </div>
+</section>
+
+<aside class="panel">
+ <!-- Passo 1 -->
+ <div class="panelPage on" id="page1">
+  <h2>1 · Sua arte</h2>
+  <p class="sub">Abra a arte e faça os ajustes de tamanho e posição.</p>
+  <div id="drop">Arraste a arte aqui ou clique<small>PNG, JPG ou WebP · várias = lote</small></div>
+  <input type="file" id="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <p id="origInfo">Nenhuma arte ainda.</p>
+  <label>Altura máxima (cm, máx. 34)</label>
+  <input type="number" id="heightCm" value="34" min="3" max="34" step="0.5">
+  <label>Girar</label>
+  <select id="rotate"><option value="0">Não girar</option><option value="90">90°</option><option value="180">180°</option><option value="270">270°</option></select>
+  <div class="btnrow">
+   <button class="sec" id="mirrorH" disabled>Espelhar ↔</button>
+   <button class="sec" id="mirrorV" disabled>Espelhar ↕</button>
+  </div>
+  <small class="hint">Espelhar é pra DTF/sublimação quando quem imprime pede.</small>
+  <label>Recortar % de cada lado</label>
+  <input type="range" id="cropPct" min="0" max="40" value="0">
+  <button class="sec" id="trim" disabled>Recortar bordas vazias</button>
+  <label>Texto pra adicionar embaixo</label>
+  <input type="text" id="textLayer" placeholder="Ex.: SUA MARCA">
+  <div class="btnrow">
+   <div><label>Cor do texto</label><input type="color" id="textColor" value="#ffffff"></div>
+   <div><label>Tamanho</label><input type="range" id="textSize" min="3" max="25" value="10"></div>
+  </div>
+  <label class="checkline"><input type="checkbox" id="textCurve"> Texto curvado (arco)</label>
+  <button class="sec" id="addText" disabled>Adicionar texto</button>
+  <button class="sec" id="undo" disabled>Voltar pra arte original</button>
+  <div class="premium"><h3>Projeto e cores</h3><p>Salve o trabalho e continue depois, no mesmo ponto.</p>
+  <div class="btnrow"><button class="sec" id="saveProject" disabled>Salvar projeto</button>
+  <button class="sec" id="openProject">Abrir projeto</button></div>
+  <input type="file" id="projectFile" accept=".halftone,.json" hidden>
+  <button class="sec" id="paletteBtn" disabled>Ver cores da arte</button>
+  <div class="swatches" id="swatches"></div><small class="hint" id="paletteInfo"></small></div>
+  <button class="act next" data-goto="2">Continuar: melhorar →</button>
+ </div>
+
+ <!-- Passo 2 -->
+ <div class="panelPage" id="page2">
+  <h2>2 · Melhorar ou vetorizar</h2>
+  <p class="sub">Arte fraca ou borrada? Melhore aqui. Logo e texto? Vetorize.</p>
+  <label>Ampliar arte fraca</label>
+  <select id="upscale"><option value="1">Não ampliar</option><option value="2">2x</option><option value="3">3x</option><option value="4">4x</option></select>
+  <small class="hint">Ampliar não inventa detalhe que não existe. Confira no zoom.</small>
+  <label>Limpar ruído / JPEG</label><input type="range" id="denoise" min="0" max="100" value="25">
+  <label>Realçar bordas</label><input type="range" id="sharpen" min="0" max="100" value="35">
+  <label>Brilho</label><input type="range" id="bright" min="-60" max="60" value="0">
+  <label>Contraste</label><input type="range" id="contrast" min="-60" max="60" value="8">
+  <label>Cor (saturação)</label><input type="range" id="sat" min="-80" max="80" value="5">
+  <button class="act" id="improve" disabled>Melhorar arte</button>
+  <h2 style="margin-top:26px">Vetorizar logo / texto</h2>
+  <p class="sub">Transforma em desenho de curvas (SVG), nítido em qualquer tamanho. Foto e degradê não vetorizam bem.</p>
+  <label>Número de cores</label>
+  <select id="vecColors"><option>2</option><option selected>4</option><option>6</option><option>8</option><option>12</option></select>
+  <label>Suavizar curvas</label><input type="range" id="vecSmooth" min="0" max="100" value="45">
+  <label>Limpar pontinhos</label><input type="range" id="vecClean" min="0" max="100" value="40">
+  <button class="act" id="vectorize" disabled>Vetorizar e ver</button>
+  <button class="sec" id="dlSvg" disabled>Baixar SVG</button>
+  <div id="svgPrev"></div>
+  <button class="act next" data-goto="3">Continuar: halftone →</button>
+ </div>
+
+ <!-- Passo 3 -->
+ <div class="panelPage" id="page3">
+  <h2>3 · Halftone</h2>
+  <p class="sub">Tira a cor da camisa e transforma degradê em pontinhos que o DTF imprime.</p>
+  <label>Tipo de arte (preset)</label>
+  <select id="preset">
+   <option value="degrade">Foto / degradê — 35 LPI seguro</option>
+   <option value="logo" selected>Logo / texto — 45 LPI, só sombras</option>
+   <option value="macio">Toque macio — arte inteira em pontos</option>
+   <option value="vintage">Vintage — 25 LPI em linhas</option>
+   <option value="none">Sem halftone (arte sólida)</option>
+   <option value="manual">Manual</option></select>
+  <label>Cor da camisa</label>
+  <select id="shirt"><option value="0,0,0">Preta</option><option value="255,255,255">Branca</option><option value="custom">Outra cor…</option><option value="none">Não tirar cor</option></select>
+  <input type="color" id="shirtColor" value="#203040" style="display:none;margin-top:8px">
+  <label>Modo</label>
+  <select id="mode"><option value="fades">Só degradês e sombras</option><option value="full">Arte inteira em pontinhos</option></select>
+  <label>Motor</label>
+  <select id="engine"><option value="am">Grade clássica (AM)</option><option value="fm">Espalhado fino (FM)</option></select>
+  <label>Forma do ponto</label>
+  <select id="shape"><option value="round">Redondo</option><option value="diamond">Losango</option><option value="ellipse">Elipse</option><option value="line">Linha</option><option value="square">Quadrado</option></select>
+  <label>Pontinhos (LPI)</label>
+  <select id="lpi"><option value="25">25 vintage</option><option value="35">35 seguro</option><option value="45" selected>45 padrão</option><option value="55">55 fino</option></select>
+  <label>Força de tirar a cor</label><input type="range" id="tol" min="0" max="120" value="45">
+  <label>Suavidade da borda</label><input type="range" id="soft" min="1" max="120" value="45">
+  <label>Efeito gasto / vintage (distress)</label><input type="range" id="distress" min="0" max="80" value="0">
+  <small class="hint">Abre furinhos na estampa pra visual gasto e toque mais macio. 0 = desligado.</small>
+  <button class="sec" id="strip">Baixar tira de teste</button>
+  <small class="hint">Imprima a tira antes da tiragem: ponto fino depende de impressora, filme e pó.</small>
+  <button class="act next" data-goto="4">Continuar: imprimir →</button>
+ </div>
+
+ <!-- Passo 4 -->
+ <div class="panelPage" id="page4">
+  <h2>4 · Imprimir</h2>
+  <p class="sub">Confira e baixe o arquivo pronto pra quem imprime o DTF.</p>
+  <button class="act" id="checkBtn" disabled>Conferir se está pronto</button>
+  <div id="check">Carregue uma arte pra conferir.</div>
+  <button class="act" id="dlPng" disabled>Baixar PNG 300 DPI</button>
+  <button class="sec" id="dlPdf" disabled>Baixar PDF (tamanho exato)</button>
+  <button class="sec" id="dlSvg2" disabled>Baixar SVG vetorizado</button>
+  <button class="sec" id="dlBatch" disabled>Baixar lote</button>
+  <small class="hint" id="batchInfo">Lote: arraste várias artes de uma vez no passo 1. Baixa uma por uma, já processadas com os ajustes atuais. Se o navegador perguntar, permita vários downloads.</small>
+  <div class="premium"><h3>Ferramentas premium</h3><p>Mockup pra mostrar ao cliente, folha montada pra economizar filme e base branca pra quem imprime.</p>
+  <button class="sec" id="mockBtn" disabled>Ver na camisa (mockup)</button>
+  <img id="mockPrev" alt="Mockup da arte na camisa">
+  <label>Largura do filme da gang sheet (cm)</label>
+  <input type="number" id="gangWidth" value="30" min="10" max="60" step="1">
+  <label>Cópias da arte na folha</label>
+  <input type="number" id="gangCopies" value="4" min="1" max="50" step="1">
+  <button class="sec" id="gangBtn" disabled>Montar gang sheet e baixar</button>
+  <small class="hint">Se você arrastou várias artes (lote), a folha usa todas elas, uma de cada, aproveitando o espaço.</small>
+  <label>Base branca (underbase) — recuo da borda (px)</label>
+  <input type="range" id="choke" min="0" max="6" value="2">
+  <button class="sec" id="underBtn" disabled>Baixar base branca</button>
+  <button class="sec" id="sepBtn" disabled>Baixar separação de cores</button>
+  <small class="hint">Separação baixa um PNG por cor principal. Base branca é o branco que vai embaixo da cor no DTF.</small></div>
+  <p class="note">Limite honesto: não gera canal branco/TIFF de RIP; quem faz o branco é o RIP de quem imprime, a partir do PNG.</p>
+ </div>
+</aside>
+</main>
+<footer>
+ <span class="item">Tamanho <b id="liveSize">—</b></span>
+ <span class="item">Resolução <b id="liveDpi">—</b></span>
+ <span class="item">Arte original <b id="liveOrig">—</b></span>
+ <span id="liveStatus" class="warn">Abra uma arte pra começar</span>
+</footer>
+<script>
+'use strict';
+/* ===== Núcleo puro (testável) — implementação própria ===== */
+const Core=(()=>{
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+function clone(d){return new Uint8ClampedArray(d);}
+function adjust(data,bright,contrast,sat){
+ const out=clone(data),c=contrast/100,s=1+sat/100,f=(259*(contrast+255))/(255*(259-contrast||1));
+ for(let i=0;i<out.length;i+=4){if(out[i+3]===0)continue;
+  let r=out[i],g=out[i+1],b=out[i+2];
+  r=clamp(f*(r-128)+128+bright,0,255);g=clamp(f*(g-128)+128+bright,0,255);b=clamp(f*(b-128)+128+bright,0,255);
+  const gray=.299*r+.587*g+.114*b;
+  out[i]=clamp(gray+(r-gray)*s,0,255);out[i+1]=clamp(gray+(g-gray)*s,0,255);out[i+2]=clamp(gray+(b-gray)*s,0,255);}
+ return out;}
+function autoLevels(data){
+ const hist=new Uint32Array(256);let n=0;
+ for(let i=0;i<data.length;i+=4){if(data[i+3]<16)continue;hist[Math.round(.299*data[i]+.587*data[i+1]+.114*data[i+2])]++;n++;}
+ if(!n)return clone(data);
+ let lo=0,hi=255,acc=0;const cut=n*0.003;
+ while(lo<255&&acc<cut)acc+=hist[lo++];
+ acc=0;while(hi>0&&acc<cut)acc+=hist[hi--];
+ if(hi-lo<30)return clone(data);
+ const out=clone(data),scale=255/(hi-lo);
+ for(let i=0;i<out.length;i+=4)for(let k=0;k<3;k++)out[i+k]=clamp((out[i+k]-lo)*scale,0,255);
+ return out;}
+function blur(data,W,H){
+ const out=clone(data);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){let r=0,g=0,b=0,a=0,c=0;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;
+   if(xx<0||yy<0||xx>=W||yy>=H)continue;const o=(yy*W+xx)*4;
+   r+=data[o];g+=data[o+1];b+=data[o+2];a+=data[o+3];c++;}
+  const o=(y*W+x)*4;out[o]=r/c;out[o+1]=g/c;out[o+2]=b/c;out[o+3]=a/c;}
+ return out;}
+function denoise(data,W,H,amount){if(amount<=0)return clone(data);
+ const b=blur(data,W,H),out=clone(data),t=amount/100*0.85;
+ for(let i=0;i<out.length;i++)out[i]=data[i]*(1-t)+b[i]*t;return out;}
+function sharpen(data,W,H,amount){if(amount<=0)return clone(data);
+ const b=blur(data,W,H),out=clone(data),t=amount/100*1.6;
+ for(let i=0;i<out.length;i++){if(i%4===3)continue;out[i]=clamp(data[i]+(data[i]-b[i])*t,0,255);}
+ return out;}
+function upscaleBilinear(data,W,H,scale){
+ const NW=Math.round(W*scale),NH=Math.round(H*scale),out=new Uint8ClampedArray(NW*NH*4);
+ for(let y=0;y<NH;y++){const sy=(y+0.5)/scale-0.5,y0=Math.floor(sy),fy=sy-y0;
+  for(let x=0;x<NW;x++){const sx=(x+0.5)/scale-0.5,x0=Math.floor(sx),fx=sx-x0,o=(y*NW+x)*4;
+   for(let k=0;k<4;k++){let v=0;
+    const px=(xx,yy)=>data[(clamp(yy,0,H-1)*W+clamp(xx,0,W-1))*4+k];
+    v=px(x0,y0)*(1-fx)*(1-fy)+px(x0+1,y0)*fx*(1-fy)+px(x0,y0+1)*(1-fx)*fy+px(x0+1,y0+1)*fx*fy;
+    out[o+k]=v;}}}
+ return{data:out,width:NW,height:NH};}
+function knockout(data,W,H,kr,tol,soft){
+ const out=clone(data);if(!kr)return out;
+ for(let i=0;i<out.length;i+=4){let a=out[i+3]/255;if(a<=0)continue;
+  const dist=Math.hypot(out[i]-kr[0],out[i+1]-kr[1],out[i+2]-kr[2])/1.732;
+  const k=clamp((dist-tol)/Math.max(1,soft),0,1);
+  if(k>0&&k<1)for(let c=0;c<3;c++)out[i+c]=clamp((out[i+c]-kr[c]*(1-k))/k,0,255);
+  out[i+3]=255*a*k;}
+ return out;}
+function shapeT(shape,du,dv){switch(shape){
+ case 'diamond':return Math.min(1,(Math.abs(du)+Math.abs(dv))*1.35);
+ case 'ellipse':return Math.min(1,Math.hypot(du*1.25,dv*0.8)*1.9);
+ case 'line':return Math.min(1,Math.abs(dv)*2);
+ case 'square':return Math.min(1,Math.max(Math.abs(du),Math.abs(dv))*2);
+ default:return Math.min(1,Math.hypot(du,dv)*1.772);}}
+function halftone(data,W,H,o){
+ // o: {mode,engine,shape,lpi,dpi,scale} scale = fração do tamanho final (prévia)
+ const out=clone(data),cov=new Float32Array(W*H),on=new Uint8Array(W*H);
+ for(let i=0;i<W*H;i++){const a=data[i*4+3]/255;cov[i]=o.mode==='full'?Math.min(.85,a):a;}
+ const minCov=.08;
+ if(o.engine==='fm'){const work=Float32Array.from(cov);
+  for(let y=0;y<H;y++){const dir=y%2?-1:1;
+   for(let n=0;n<W;n++){const x=dir>0?n:W-1-n,idx=y*W+x;
+    if(o.mode==='fades'&&cov[idx]>.92){on[idx]=1;continue;}
+    if(cov[idx]<=minCov)continue;
+    const v=work[idx],oo=v>=.5?1:0;on[idx]=oo;const err=v-oo;
+    const sp=(dx,dy,w)=>{const xx=x+dx*dir,yy=y+dy;if(xx>=0&&xx<W&&yy<H)work[yy*W+xx]+=err*w;};
+    sp(1,0,7/16);sp(-1,1,3/16);sp(0,1,5/16);sp(1,1,1/16);}}}
+ else{const cell=(o.dpi/o.lpi)*(o.scale||1),ang=22.5*Math.PI/180,cos=Math.cos(ang),sin=Math.sin(ang);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){const idx=y*W+x,cv=cov[idx];
+   if(o.mode==='fades'&&cv>.92){on[idx]=1;continue;}
+   if(cv<=minCov)continue;
+   const u=(x*cos+y*sin)/cell,v=(-x*sin+y*cos)/cell;
+   on[idx]=shapeT(o.shape,u-Math.floor(u)-.5,v-Math.floor(v)-.5)<=Math.sqrt(cv)?1:0;}}
+ for(let i=0;i<W*H;i++)out[i*4+3]=on[i]?255:0;
+ return out;}
+/* Vetorização: quantização k-means + contorno marching squares + simplificação */
+function quantize(data,W,H,nColors){
+ const samples=[];
+ for(let i=0;i<W*H;i+=Math.max(1,Math.floor(W*H/20000))){if(data[i*4+3]>128)samples.push([data[i*4],data[i*4+1],data[i*4+2]]);}
+ if(!samples.length)return{palette:[],labels:new Int16Array(W*H).fill(-1)};
+ let centers=[];const step=Math.max(1,Math.floor(samples.length/nColors));
+ for(let k=0;k<nColors;k++)centers.push([...samples[Math.min(samples.length-1,k*step)]]);
+ for(let iter=0;iter<14;iter++){const sum=centers.map(()=>[0,0,0,0]);
+  for(const s of samples){let best=0,bd=1e18;
+   centers.forEach((c,k)=>{const d=(s[0]-c[0])**2+(s[1]-c[1])**2+(s[2]-c[2])**2;if(d<bd){bd=d;best=k;}});
+   sum[best][0]+=s[0];sum[best][1]+=s[1];sum[best][2]+=s[2];sum[best][3]++;}
+  centers=sum.map((s,k)=>s[3]?[s[0]/s[3],s[1]/s[3],s[2]/s[3]]:centers[k]);}
+ const labels=new Int16Array(W*H);
+ for(let i=0;i<W*H;i++){if(data[i*4+3]<=128){labels[i]=-1;continue;}
+  let best=0,bd=1e18;centers.forEach((c,k)=>{const d=(data[i*4]-c[0])**2+(data[i*4+1]-c[1])**2+(data[i*4+2]-c[2])**2;if(d<bd){bd=d;best=k;}});
+  labels[i]=best;}
+ return{palette:centers.map(c=>c.map(v=>Math.round(v))),labels};}
+function cleanLabels(labels,W,H,minArea){
+ // remove ilhas pequenas por flood fill iterativo simples (componentes)
+ const seen=new Uint8Array(W*H),out=Int16Array.from(labels);
+ for(let s=0;s<W*H;s++){if(seen[s]||labels[s]<0)continue;
+  const stack=[s],comp=[];seen[s]=1;const lab=labels[s];
+  while(stack.length){const i=stack.pop();comp.push(i);const x=i%W,y=(i/W)|0;
+   for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;
+    if(xx<0||yy<0||xx>=W||yy>=H)continue;const j=yy*W+xx;
+    if(!seen[j]&&labels[j]===lab){seen[j]=1;stack.push(j);}}}
+  if(comp.length<minArea)for(const i of comp)out[i]=-1;}
+ return out;}
+function traceMask(mask,W,H){
+ // contornos por arestas entre células (polígonos ortogonais), depois simplifica
+ const edges=new Map();const key=(x,y)=>x+','+y;
+ const add=(x1,y1,x2,y2)=>{const k=key(x1,y1);if(!edges.has(k))edges.set(k,[]);edges.get(k).push([x2,y2]);};
+ const at=(x,y)=>(x<0||y<0||x>=W||y>=H)?0:mask[y*W+x];
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!at(x,y))continue;
+  if(!at(x,y-1))add(x,y,x+1,y);
+  if(!at(x+1,y))add(x+1,y,x+1,y+1);
+  if(!at(x,y+1))add(x+1,y+1,x,y+1);
+  if(!at(x-1,y))add(x,y+1,x,y);}
+ const polys=[];
+ while(edges.size){const start=edges.keys().next().value;
+  let [x,y]=start.split(',').map(Number);const poly=[[x,y]];let guard=0;
+  while(guard++<W*H*4){const k=key(x,y),list=edges.get(k);
+   if(!list||!list.length)break;
+   const [nx,ny]=list.pop();if(!list.length)edges.delete(k);
+   x=nx;y=ny;if(x===poly[0][0]&&y===poly[0][1])break;poly.push([x,y]);}
+  if(poly.length>2)polys.push(poly);}
+ return polys;}
+function simplify(poly,eps){
+ if(poly.length<4)return poly;
+ // remove colineares
+ let pts=poly.filter((p,i)=>{const a=poly[(i-1+poly.length)%poly.length],b=poly[(i+1)%poly.length];
+  return !((a[0]===p[0]&&p[0]===b[0])||(a[1]===p[1]&&p[1]===b[1]));});
+ if(pts.length<4||eps<=0)return pts;
+ const keep=new Uint8Array(pts.length).fill(1);
+ // Douglas-Peucker fechado: ancora no ponto 0 e no mais distante
+ let far=0,fd=-1;pts.forEach((p,i)=>{const d=(p[0]-pts[0][0])**2+(p[1]-pts[0][1])**2;if(d>fd){fd=d;far=i;}});
+ const dp=(a,b)=>{let idx=-1,md=0;const A=pts[a%pts.length],B=pts[b%pts.length];
+  const dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1;
+  for(let i=a+1;i<b;i++){const P=pts[i%pts.length];
+   const d=Math.abs(dy*P[0]-dx*P[1]+B[0]*A[1]-B[1]*A[0])/len;
+   if(d>md){md=d;idx=i;}}
+  if(md>eps&&idx>0){dp(a,idx);dp(idx,b);}
+  else for(let i=a+1;i<b;i++)keep[i%pts.length]=0;};
+ dp(0,far);dp(far,pts.length);
+ const out=pts.filter((_,i)=>keep[i]);return out.length>=3?out:pts;}
+function chaikin(poly,t){
+ if(t<=0||poly.length<4)return poly;let pts=poly;
+ const rounds=t>0.66?2:1;
+ for(let r=0;r<rounds;r++){const out=[];
+  for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];
+   out.push([a[0]*.75+b[0]*.25,a[1]*.75+b[1]*.25],[a[0]*.25+b[0]*.75,a[1]*.25+b[1]*.75]);}
+  pts=out;}
+ return pts;}
+function vectorize(data,W,H,nColors,smooth,clean){
+ let{palette,labels}=quantize(data,W,H,nColors);
+ const minArea=Math.round((clean/100)**2*W*H*0.004)+1;
+ if(clean>0)labels=cleanLabels(labels,W,H,minArea);
+ const eps=0.5+smooth/100*4.0;let paths='',totalPts=0,used=0;
+ palette.forEach((c,k)=>{const mask=new Uint8Array(W*H);let any=0;
+  for(let i=0;i<W*H;i++)if(labels[i]===k){mask[i]=1;any++;}
+  if(!any)return;used++;
+  const polys=traceMask(mask,W,H).filter(p=>p.length>3);
+  let d='';
+  for(const poly of polys){const pts=chaikin(simplify(poly,eps),smooth/100);
+   if(pts.length<3)continue;totalPts+=pts.length;
+   d+='M'+pts.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z';}
+  if(d)paths+=`<path fill="rgb(${c[0]},${c[1]},${c[2]})" fill-rule="evenodd" d="${d}"/>`;});
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${paths}</svg>`;
+ return{svg,colors:used,points:totalPts};}
+function check(data,W,H,widthCm,heightCm){
+ const msgs=[];let partial=0,solid=0,empty=0;const colors=new Set();
+ for(let i=0;i<W*H;i++){const a=data[i*4+3];
+  if(a===0)empty++;else if(a===255){solid++;if(colors.size<5000)colors.add((data[i*4]<<16)|(data[i*4+1]<<8)|data[i*4+2]);}
+  else partial++;}
+ const dpiX=W/(widthCm/2.54),dpiY=H/(heightCm/2.54);
+ msgs.push([dpiX>=290&&dpiY>=290?'ok':'bad',`Resolução: ${Math.round(dpiX)} DPI (${W}×${H} px) — precisa 300`]);
+ msgs.push([widthCm<=34&&heightCm<=34?'ok':'bad',`Tamanho: ${widthCm.toFixed(1)} × ${heightCm.toFixed(1)} cm — prensa aceita até 34 × 34`]);
+ msgs.push([partial===0?'ok':'warn',partial===0?'Transparência limpa: nenhum pixel meio-transparente':`Pixels meio-transparente: ${partial} (halftone resolve)`]);
+ msgs.push([solid>0?'ok':'bad',`Área que imprime: ${(100*solid/(W*H)).toFixed(1)}% da arte`]);
+ msgs.push(['ok',`Cores na arte: ${colors.size>=5000?'5000+':colors.size}`]);
+ const ready=msgs.every(m=>m[0]!=='bad')&&partial===0;
+ return{msgs,ready,dpi:Math.round(dpiX),partial,solid};}
+function distress(data,W,H,amount,seed){
+ if(amount<=0)return clone(data);
+ const out=clone(data);let s=(seed||1234567)>>>0;
+ const rnd=()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};
+ // manchas de ruído em blocos: furinhos agrupados, não sal-e-pimenta
+ const cell=Math.max(2,Math.round(Math.min(W,H)/220));
+ const gw=Math.ceil(W/cell),gh=Math.ceil(H/cell),grid=new Float32Array(gw*gh);
+ for(let i=0;i<grid.length;i++)grid[i]=rnd();
+ const t=1-amount/100*0.55;
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const i=y*W+x;if(out[i*4+3]===0)continue;
+  const gx=Math.min(gw-1,(x/cell)|0),gy=Math.min(gh-1,(y/cell)|0);
+  const n=grid[gy*gw+gx]*0.65+(grid[Math.max(0,gy-1)*gw+gx]+grid[gy*gw+Math.max(0,gx-1)])*0.175;
+  if(n>t)out[i*4+3]=0;}
+ return out;}
+function underbase(data,W,H,choke){
+ // branco onde há arte, recuado (erode) pra não vazar além da cor
+ let mask=new Uint8Array(W*H);
+ for(let i=0;i<W*H;i++)mask[i]=data[i*4+3]>0?1:0;
+ for(let pass=0;pass<choke;pass++){const next=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){if(!mask[y*W+x])continue;
+   let ok=1;
+   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;
+    if(xx<0||yy<0||xx>=W||yy>=H||!mask[yy*W+xx]){ok=0;break;}}
+   next[y*W+x]=ok;}
+  mask=next;}
+ const out=new Uint8ClampedArray(W*H*4);
+ for(let i=0;i<W*H;i++)if(mask[i]){out[i*4]=255;out[i*4+1]=255;out[i*4+2]=255;out[i*4+3]=255;}
+ return out;}
+function palette(data,W,H,n){
+ const{palette:pal,labels}=quantize(data,W,H,n||8);
+ const count=new Array(pal.length).fill(0);let total=0;
+ for(let i=0;i<W*H;i++)if(labels[i]>=0){count[labels[i]]++;total++;}
+ return pal.map((c,k)=>({rgb:c,pct:total?100*count[k]/total:0}))
+  .filter(c=>c.pct>0.3).sort((a,b)=>b.pct-a.pct);}
+function gangLayout(items,filmWpx,gapPx){
+ // prateleiras: encaixa artes lado a lado aproveitando a largura do filme
+ const placed=[];let x=gapPx,y=gapPx,rowH=0;
+ for(const it of items){
+  if(x+it.w>filmWpx-gapPx&&x>gapPx){x=gapPx;y+=rowH+gapPx;rowH=0;}
+  placed.push({x,y,w:it.w,h:it.h,src:it.src});
+  x+=it.w+gapPx;rowH=Math.max(rowH,it.h);}
+ return{placed,height:y+rowH+gapPx};}
+return{clamp,adjust,autoLevels,denoise,sharpen,upscaleBilinear,knockout,halftone,vectorize,check,shapeT,distress,underbase,palette,gangLayout,quantize};
+})();
+if(typeof module!=='undefined')module.exports=Core;
+
+/* ===== Interface v4 — layout em passos (implementação própria) ===== */
+if(typeof document!=='undefined'){
+const $=id=>document.getElementById(id);
+let base=null,original=null,name='arte',zoomAt={x:.32,y:.45},lastPrev=null,svgText='';
+let batchFiles=[],compare=.5;
+const undoStack=[],redoStack=[];
+const drop=$('drop'),file=$('file'),stage=$('stageWrap');
+
+/* Passos */
+function gotoStep(n){
+ document.querySelectorAll('.stepbtn').forEach(b=>b.classList.toggle('on',+b.dataset.step===n));
+ document.querySelectorAll('.panelPage').forEach((p,i)=>p.classList.toggle('on',i===n-1));
+}
+document.querySelectorAll('.stepbtn').forEach(b=>b.onclick=()=>gotoStep(+b.dataset.step));
+document.querySelectorAll('[data-goto]').forEach(b=>b.onclick=()=>gotoStep(+b.dataset.goto));
+
+/* Abrir arte (um ou lote) */
+$('openBtn').onclick=()=>file.click();
+drop.onclick=()=>file.click();
+$('emptyState').onclick=()=>file.click();
+function bindDrop(el){['dragover','dragleave','drop'].forEach(e=>el.addEventListener(e,ev=>{ev.preventDefault();
+ el.classList.toggle(el===stage?'dragover':'on',e==='dragover');
+ if(e==='drop'&&ev.dataTransfer.files.length)loadFiles([...ev.dataTransfer.files]);}));}
+bindDrop(drop);bindDrop(stage);
+file.onchange=()=>{if(file.files.length)loadFiles([...file.files]);file.value='';};
+function loadFiles(files){
+ batchFiles=files.filter(f=>/^image\/(png|jpeg|webp)$/.test(f.type));
+ if(!batchFiles.length)return;
+ loadOne(batchFiles[0],true);
+ updateBatchBtn();
+}
+function loadOne(f,reset){
+ return new Promise(resolve=>{const img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+   c.getContext('2d').drawImage(img,0,0);
+   if(reset){name=f.name.replace(/\.[^.]+$/,'');base=c;original=cloneCanvas(c);
+    undoStack.length=0;redoStack.length=0;updateHistoryBtns();
+    $('emptyState').style.display='none';stage.classList.remove('noart');
+    const dpi=Math.round(img.width/(($('widthCm').value||28)/2.54));
+    $('origInfo').textContent=`${f.name} — ${img.width}×${img.height} px.`+
+     (batchFiles.length>1?` Lote com ${batchFiles.length} artes: a prévia mostra a primeira.`:'')+
+     ` Na largura atual isso dá ${dpi} DPI de arte original.`;
+    enable();render();}
+   URL.revokeObjectURL(img.src);resolve(c);};
+  img.onerror=()=>resolve(null);
+  img.src=URL.createObjectURL(f);});
+}
+function cloneCanvas(c){const n=document.createElement('canvas');n.width=c.width;n.height=c.height;
+ n.getContext('2d').drawImage(c,0,0);return n;}
+function enable(){['improve','undo','vectorize','mirrorH','mirrorV','trim','addText','checkBtn','dlPng','dlPdf','topDl','saveProject','paletteBtn','mockBtn','gangBtn','underBtn','sepBtn'].forEach(id=>$(id).disabled=false);}
+function updateBatchBtn(){const b=$('dlBatch');
+ b.disabled=batchFiles.length<2;
+ b.textContent=batchFiles.length>1?`Baixar lote (${batchFiles.length} artes)`:'Baixar lote';}
+
+/* Histórico desfazer/refazer */
+function pushHistory(){if(!base)return;
+ undoStack.push(cloneCanvas(base));const cap=base.width*base.height>4000000?6:20;while(undoStack.length>cap)undoStack.shift();
+ redoStack.length=0;updateHistoryBtns();}
+function updateHistoryBtns(){$('topUndo').disabled=!undoStack.length;$('topRedo').disabled=!redoStack.length;}
+$('topUndo').onclick=()=>{if(!undoStack.length)return;
+ redoStack.push(cloneCanvas(base));base=undoStack.pop();updateHistoryBtns();render();};
+$('topRedo').onclick=()=>{if(!redoStack.length)return;
+ undoStack.push(cloneCanvas(base));base=redoStack.pop();updateHistoryBtns();render();};
+document.addEventListener('keydown',e=>{
+ if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();
+  (e.shiftKey?$('topRedo'):$('topUndo')).click();}
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='y'){e.preventDefault();$('topRedo').click();}});
+
+function shirtRGB(){const v=$('shirt').value;if(v==='none')return null;
+ if(v==='custom'){const h=$('shirtColor').value;return[1,3,5].map(i=>parseInt(h.substr(i,2),16));}
+ return v.split(',').map(Number);}
+function fitSize(src){src=src||base;
+ const wCm=Core.clamp(parseFloat($('widthCm').value)||28,3,34);
+ const hMax=Core.clamp(parseFloat($('heightCm').value)||34,3,34);
+ let W=Math.round(wCm/2.54*300),H=Math.round(W*src.height/src.width);
+ if(H>hMax/2.54*300){H=Math.round(hMax/2.54*300);W=Math.round(H*src.width/src.height);}
+ return{W,H,wCm:W/300*2.54,hCm:H/300*2.54};}
+function finalData(preview,src){src=src||base;
+ const{W,H}=fitSize(src);const s=preview?Math.min(1,860/W):1;
+ const w=Math.max(1,Math.round(W*s)),h=Math.max(1,Math.round(H*s));
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+ x.drawImage(src,0,0,w,h);
+ let d=x.getImageData(0,0,w,h);
+ let data=Core.knockout(d.data,w,h,shirtRGB(),+$('tol').value,+$('soft').value);
+ if($('preset').value!=='none')
+  data=Core.halftone(data,w,h,{mode:$('mode').value,engine:$('engine').value,shape:$('shape').value,lpi:+$('lpi').value,dpi:300,scale:s});
+ else for(let i=3;i<data.length;i+=4)data[i]=data[i]>127?255:0;
+ const dist=+$('distress').value;
+ if(dist>0)data=Core.distress(data,w,h,dist,987654);
+ return{data,w,h,scale:s};}
+function render(){if(!base)return;
+ const{data,w,h}=finalData(true);
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').putImageData(new ImageData(data,w,h),0,0);lastPrev=c;
+ const kr=shirtRGB(),bg=kr?`rgb(${kr})`:'#888';
+ const prev=$('prev');prev.width=w;prev.height=h;const x=prev.getContext('2d');
+ x.fillStyle=bg;x.fillRect(0,0,w,h);x.drawImage(c,0,0);
+ const before=$('prevBefore');before.width=w;before.height=h;const bx=before.getContext('2d');
+ bx.fillStyle=bg;bx.fillRect(0,0,w,h);bx.drawImage(base,0,0,w,h);
+ applyCompare();drawZoom();liveCheck(data,w,h);}
+function applyCompare(){
+ $('prevBefore').style.clipPath=`inset(0 ${(1-compare)*100}% 0 0)`;
+ $('cmpHandle').style.left=(compare*100)+'%';
+ $('tagBefore').style.opacity=compare>.12?1:0;
+ $('tagAfter').style.opacity=compare<.88?1:0;}
+function liveCheck(previewData,w,h){
+ const{W,H,wCm,hCm}=fitSize();
+ $('liveSize').textContent=`${wCm.toFixed(1).replace('.',',')} × ${hCm.toFixed(1).replace('.',',')} cm`;
+ $('liveDpi').textContent='300 DPI';
+ const srcDpi=Math.round(base.width/(wCm/2.54));
+ $('liveOrig').textContent=`${base.width}×${base.height} px (${srcDpi} DPI)`;
+ let partial=0;for(let i=3;i<previewData.length;i+=4){const a=previewData[i];if(a>0&&a<255)partial++;}
+ const st=$('liveStatus');
+ if(wCm>34||hCm>34){st.className='bad';st.textContent='⚠ Passa da prensa (máx. 34 × 34 cm)';}
+ else if(partial>0){st.className='warn';st.textContent='⚠ Tem pixel meio-transparente — ligue o halftone';}
+ else if(srcDpi<120){st.className='warn';st.textContent='⚠ Arte original fraca pra esse tamanho — amplie no passo 2 ou diminua a largura';}
+ else{st.className='ok';st.textContent='✓ Pronto pra imprimir';}}
+function drawZoom(){if(!lastPrev)return;const z=$('zoom'),x=z.getContext('2d'),kr=shirtRGB();
+ const sw=160,sh=75;
+ const sx=Core.clamp(zoomAt.x*lastPrev.width-sw/2,0,Math.max(0,lastPrev.width-sw));
+ const sy=Core.clamp(zoomAt.y*lastPrev.height-sh/2,0,Math.max(0,lastPrev.height-sh));
+ x.fillStyle=kr?`rgb(${kr})`:'#888';x.fillRect(0,0,z.width,z.height);
+ x.imageSmoothingEnabled=false;x.drawImage(lastPrev,sx,sy,sw,sh,0,0,z.width,z.height);}
+/* Arrastar compara; clique marca o zoom */
+let dragStart=null;
+stage.addEventListener('pointerdown',e=>{if(!base)return;
+ dragStart={x:e.clientX,y:e.clientY,moved:false};stage.setPointerCapture(e.pointerId);});
+stage.addEventListener('pointermove',e=>{if(!dragStart||!base)return;
+ if(Math.abs(e.clientX-dragStart.x)+Math.abs(e.clientY-dragStart.y)>6)dragStart.moved=true;
+ if(dragStart.moved){const r=stage.getBoundingClientRect();
+  compare=Core.clamp((e.clientX-r.left)/r.width,0,1);applyCompare();}});
+stage.addEventListener('pointerup',e=>{if(!dragStart||!base)return;
+ if(!dragStart.moved){const r=stage.getBoundingClientRect();
+  zoomAt={x:Core.clamp((e.clientX-r.left)/r.width,0,1),y:Core.clamp((e.clientY-r.top)/r.height,0,1)};
+  drawZoom();}
+ dragStart=null;});
+const PRESETS={degrade:{mode:'fades',engine:'am',shape:'round',lpi:'35'},
+ logo:{mode:'fades',engine:'am',shape:'round',lpi:'45'},
+ macio:{mode:'full',engine:'am',shape:'round',lpi:'35'},
+ vintage:{mode:'full',engine:'am',shape:'line',lpi:'25'}};
+$('preset').oninput=()=>{const p=PRESETS[$('preset').value];
+ if(p)for(const k in p)$(k).value=p[k];render();};
+let renderTimer=null;
+function scheduleRender(){clearTimeout(renderTimer);renderTimer=setTimeout(()=>requestAnimationFrame(render),70);}
+['shirt','shirtColor','widthCm','heightCm','mode','engine','shape','lpi','tol','soft','distress'].forEach(id=>$(id).oninput=()=>{
+ $('shirtColor').style.display=$('shirt').value==='custom'?'block':'none';
+ if(['mode','engine','shape','lpi'].includes(id)&&$('preset').value!=='none')$('preset').value='manual';
+ scheduleRender();});
+/* Melhorar */
+$('improve').onclick=()=>{if(!base)return;pushHistory();
+ let c=cloneCanvas(base);const scale=+$('upscale').value;
+ if(scale>1){const x=c.getContext('2d');const d=x.getImageData(0,0,c.width,c.height);
+  const up=Core.upscaleBilinear(d.data,c.width,c.height,scale);
+  const n=document.createElement('canvas');n.width=up.width;n.height=up.height;
+  n.getContext('2d').putImageData(new ImageData(up.data,up.width,up.height),0,0);c=n;}
+ const x=c.getContext('2d');let d=x.getImageData(0,0,c.width,c.height);
+ let data=Core.autoLevels(d.data);
+ data=Core.denoise(data,c.width,c.height,+$('denoise').value);
+ data=Core.adjust(data,+$('bright').value,+$('contrast').value,+$('sat').value);
+ data=Core.sharpen(data,c.width,c.height,+$('sharpen').value);
+ x.putImageData(new ImageData(data,c.width,c.height),0,0);base=c;
+ $('origInfo').textContent=`Arte melhorada: ${c.width}×${c.height} px. Confira no zoom: ampliar não inventa detalhe. Desfazer no topo volta atrás.`;
+ render();};
+$('undo').onclick=()=>{if(!original)return;pushHistory();base=cloneCanvas(original);render();};
+/* Vetorizar */
+$('vectorize').onclick=()=>{if(!base)return;
+ const maxSide=700,s=Math.min(1,maxSide/Math.max(base.width,base.height));
+ const w=Math.round(base.width*s),h=Math.round(base.height*s);
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(base,0,0,w,h);
+ const d=x.getImageData(0,0,w,h);
+ const data=Core.knockout(d.data,w,h,shirtRGB(),+$('tol').value,+$('soft').value);
+ const r=Core.vectorize(data,w,h,+$('vecColors').value,+$('vecSmooth').value,+$('vecClean').value);
+ svgText=r.svg;$('svgPrev').innerHTML=r.svg.replace('<svg ','<svg style="width:100%;height:auto;display:block" ');
+ $('dlSvg').disabled=false;$('dlSvg2').disabled=false;
+ $('check').innerHTML=`<span class="ok">Vetorizado: ${r.colors} cores, ${r.points} pontos de curva.</span> Baixe o SVG ou continue pro halftone. Logo/texto fica nítido em qualquer tamanho; foto não é pra vetorizar.`;};
+function downloadSvg(){if(svgText)download(new Blob([svgText],{type:'image/svg+xml'}),name+'-vetorizado.svg');}
+$('dlSvg').onclick=downloadSvg;$('dlSvg2').onclick=downloadSvg;
+/* Editar */
+function transform(fn){if(!base)return;pushHistory();base=fn(base);render();}
+$('mirrorH').onclick=()=>transform(c=>{const n=document.createElement('canvas');n.width=c.width;n.height=c.height;
+ const x=n.getContext('2d');x.translate(c.width,0);x.scale(-1,1);x.drawImage(c,0,0);return n;});
+$('mirrorV').onclick=()=>transform(c=>{const n=document.createElement('canvas');n.width=c.width;n.height=c.height;
+ const x=n.getContext('2d');x.translate(0,c.height);x.scale(1,-1);x.drawImage(c,0,0);return n;});
+$('rotate').oninput=()=>{const deg=+$('rotate').value;if(!deg||!base)return;
+ transform(c=>{const swap=deg===90||deg===270;
+  const n=document.createElement('canvas');n.width=swap?c.height:c.width;n.height=swap?c.width:c.height;
+  const x=n.getContext('2d');x.translate(n.width/2,n.height/2);x.rotate(deg*Math.PI/180);
+  x.drawImage(c,-c.width/2,-c.height/2);return n;});
+ $('rotate').value='0';};
+$('trim').onclick=()=>transform(c=>{const x=c.getContext('2d');
+ const d=x.getImageData(0,0,c.width,c.height).data;
+ let minX=c.width,minY=c.height,maxX=-1,maxY=-1;
+ const crop=Math.round(Math.min(c.width,c.height)*$('cropPct').value/100);
+ for(let y=0;y<c.height;y++)for(let xx=0;xx<c.width;xx++)
+  if(d[(y*c.width+xx)*4+3]>8){if(xx<minX)minX=xx;if(xx>maxX)maxX=xx;if(y<minY)minY=y;if(y>maxY)maxY=y;}
+ if(maxX<0)return c;
+ minX+=crop;minY+=crop;maxX-=crop;maxY-=crop;
+ const n=document.createElement('canvas');n.width=Math.max(1,maxX-minX+1);n.height=Math.max(1,maxY-minY+1);
+ n.getContext('2d').drawImage(c,minX,minY,n.width,n.height,0,0,n.width,n.height);return n;});
+$('addText').onclick=()=>{const t=$('textLayer').value.trim();if(!t||!base)return;
+ transform(c=>{const fs=Math.round(c.width*$('textSize').value/100);
+  const n=document.createElement('canvas');n.width=c.width;n.height=c.height+Math.round(fs*1.5);
+  const x=n.getContext('2d');x.drawImage(c,0,0);
+  x.fillStyle=$('textColor').value;x.font=`800 ${fs}px system-ui,sans-serif`;
+  x.textAlign='center';x.textBaseline='middle';
+  if($('textCurve').checked){const R=c.width*0.42,cx=c.width/2,cy=c.height+fs*0.4+R;
+   x.save();const total=x.measureText(t).width/R;let ang=-total/2;
+   for(const ch of t){const wch=x.measureText(ch).width/R;
+    x.save();x.translate(cx+Math.sin(ang+wch/2)*R,cy-Math.cos(ang+wch/2)*R);
+    x.rotate(ang+wch/2);x.fillText(ch,0,0);x.restore();ang+=wch;}
+   x.restore();}
+  else x.fillText(t,c.width/2,c.height+fs*0.75);return n;});};
+/* Conferir e baixar */
+function report(){const{data,w,h}=finalData(false);const{wCm,hCm}=fitSize();
+ const r=Core.check(data,w,h,wCm,hCm);
+ $('check').innerHTML=(r.ready?'<span class="ok"><b>Pronto pra imprimir.</b></span>':'<span class="warn"><b>Ainda falta ajuste:</b></span>')+'\n'+
+  r.msgs.map(m=>`<span class="${m[0]}">${m[0]==='ok'?'✓':'⚠'} ${m[1]}</span>`).join('\n');
+ return{data,w,h,r};}
+$('checkBtn').onclick=report;
+const CRC_T=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;
+ for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0;}return t;})();
+function crc32(bytes){let c=0xFFFFFFFF;for(const b of bytes)c=CRC_T[(c^b)&0xFF]^(c>>>8);return(c^0xFFFFFFFF)>>>0;}
+async function png300(canvas){const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+ const buf=new Uint8Array(await blob.arrayBuffer());
+ const ppm=Math.round(300/0.0254),chunk=new Uint8Array(21),dv=new DataView(chunk.buffer);
+ dv.setUint32(0,9);chunk.set([112,72,89,115],4);dv.setUint32(8,ppm);dv.setUint32(12,ppm);chunk[16]=1;
+ dv.setUint32(17,crc32(chunk.subarray(4,17)));
+ const out=new Uint8Array(buf.length+21);
+ out.set(buf.subarray(0,33));out.set(chunk,33);out.set(buf.subarray(33),54);
+ return new Blob([out],{type:'image/png'});}
+function download(blob,filename){const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download=filename;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),4000);}
+function finalCanvas(src){const{data,w,h}=finalData(false,src);
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').putImageData(new ImageData(data,w,h),0,0);return c;}
+async function downloadPng(){if(!base)return;report();
+ download(await png300(finalCanvas()),name+'-dtf-300dpi.png');}
+$('dlPng').onclick=downloadPng;$('topDl').onclick=downloadPng;
+$('dlBatch').onclick=async()=>{if(batchFiles.length<2)return;
+ $('dlBatch').disabled=true;
+ for(let i=0;i<batchFiles.length;i++){const f=batchFiles[i];
+  $('batchInfo').textContent=`Processando lote: ${i+1} de ${batchFiles.length} — ${f.name}`;
+  const c=await loadOne(f,false);if(!c)continue;
+  download(await png300(finalCanvas(c)),f.name.replace(/\.[^.]+$/,'')+'-dtf-300dpi.png');
+  await new Promise(r=>setTimeout(r,450));}
+ $('batchInfo').textContent=`Lote pronto: ${batchFiles.length} artes baixadas, uma por uma.`;
+ updateBatchBtn();};
+$('dlPdf').onclick=async()=>{report();
+ const c=finalCanvas(),{wCm,hCm}=fitSize();
+ const jpg=await new Promise(r=>c.toBlob(r,'image/jpeg',0.95));
+ const bytes=new Uint8Array(await jpg.arrayBuffer());
+ const pw=(wCm/2.54*72).toFixed(2),ph=(hCm/2.54*72).toFixed(2);
+ const enc=s=>new TextEncoder().encode(s);const parts=[];const offsets=[];let len=0;
+ const push=b=>{parts.push(b);len+=b.length;};
+ push(enc('%PDF-1.4\n'));
+ const obj=(n,body)=>{offsets[n]=len;push(enc(`${n} 0 obj\n`));push(typeof body==='string'?enc(body):body);push(enc('\nendobj\n'));};
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im1 4 0 R >> >> /Contents 5 0 R >>`);
+ offsets[4]=len;push(enc(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${c.width} /Height ${c.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${bytes.length} >>\nstream\n`));
+ push(bytes);push(enc('\nendstream\nendobj\n'));
+ const content=`q ${pw} 0 0 ${ph} 0 0 cm /Im1 Do Q`;
+ obj(5,`<< /Length ${content.length} >>\nstream\n${content}\nendstream`);
+ const xref=len;let table='xref\n0 6\n0000000000 65535 f \n';
+ for(let i=1;i<=5;i++)table+=String(offsets[i]).padStart(10,'0')+' 00000 n \n';
+ push(enc(table+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`));
+ download(new Blob(parts,{type:'application/pdf'}),name+'-dtf.pdf');};
+$('strip').onclick=()=>{const W=Math.round(20/2.54*300),H=Math.round(4/2.54*300);
+ const data=new Uint8ClampedArray(W*H*4);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){const o=(y*W+x)*4;
+  data[o+3]=Math.round((Math.floor(x/W*9)+1)/10*255);}
+ const out=Core.halftone(data,W,H,{mode:'full',engine:'am',shape:$('shape').value,lpi:+$('lpi').value,dpi:300,scale:1});
+ const c=document.createElement('canvas');c.width=W;c.height=H;
+ const ctx=c.getContext('2d');ctx.putImageData(new ImageData(out,W,H),0,0);
+ ctx.fillStyle='#000';ctx.font='bold 42px sans-serif';
+ for(let b=0;b<9;b++)ctx.fillText(((b+1)*10)+'%',b*W/9+18,54);
+ png300(c).then(b=>download(b,'tira-de-teste-'+$('lpi').value+'lpi.png'));};
+
+/* ===== Premium: projeto, paleta, mockup, gang sheet, underbase, separação ===== */
+const SETTING_IDS=['widthCm','heightCm','shirt','shirtColor','preset','mode','engine','shape','lpi','tol','soft','distress','upscale','denoise','sharpen','bright','contrast','sat','vecColors','vecSmooth','vecClean','gangWidth','gangCopies','choke'];
+$('saveProject').onclick=()=>{if(!base)return;
+ const settings={};SETTING_IDS.forEach(id=>settings[id]=$(id).value);
+ const proj={app:'Halftone',version:5,name,savedAt:new Date().toISOString(),settings,
+  art:base.toDataURL('image/png'),original:original?original.toDataURL('image/png'):null};
+ download(new Blob([JSON.stringify(proj)],{type:'application/json'}),name+'.halftone');};
+$('openProject').onclick=()=>$('projectFile').click();
+$('projectFile').onchange=async()=>{const f=$('projectFile').files[0];if(!f)return;
+ try{const proj=JSON.parse(await f.text());
+  if(proj.app!=='Halftone'||!proj.art)throw new Error('arquivo inválido');
+  name=proj.name||'arte';
+  for(const id in proj.settings||{})if($(id))$(id).value=proj.settings[id];
+  const load=src=>new Promise(res=>{const img=new Image();
+   img.onload=()=>{const c=document.createElement('canvas');c.width=img.width;c.height=img.height;
+    c.getContext('2d').drawImage(img,0,0);res(c);};img.onerror=()=>res(null);img.src=src;});
+  base=await load(proj.art);original=proj.original?await load(proj.original):cloneCanvas(base);
+  if(!base)throw new Error('arte não abriu');
+  batchFiles=[];updateBatchBtn();undoStack.length=0;redoStack.length=0;updateHistoryBtns();
+  $('emptyState').style.display='none';stage.classList.remove('noart');
+  $('shirtColor').style.display=$('shirt').value==='custom'?'block':'none';
+  $('origInfo').textContent=`Projeto aberto: ${name} — ${base.width}×${base.height} px, ajustes restaurados.`;
+  enable();render();gotoStep(1);
+ }catch(e){$('origInfo').textContent='Não consegui abrir esse projeto. Confira se é um arquivo .halftone do Halftone.';}
+ $('projectFile').value='';};
+$('paletteBtn').onclick=()=>{if(!base)return;
+ const maxSide=400,s=Math.min(1,maxSide/Math.max(base.width,base.height));
+ const w=Math.round(base.width*s),h=Math.round(base.height*s);
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(base,0,0,w,h);
+ const data=Core.knockout(x.getImageData(0,0,w,h).data,w,h,shirtRGB(),+$('tol').value,+$('soft').value);
+ const pal=Core.palette(data,w,h,8);
+ $('swatches').innerHTML=pal.map(c2=>{const hex='#'+c2.rgb.map(v=>v.toString(16).padStart(2,'0')).join('');
+  return `<div class="sw" title="${hex} — ${c2.pct.toFixed(1)}% da arte" style="background:${hex}"></div>`;}).join('');
+ $('paletteInfo').textContent=pal.map(c2=>'#'+c2.rgb.map(v=>v.toString(16).padStart(2,'0')).join('')+' '+c2.pct.toFixed(0)+'%').join(' · ');};
+function mockupCanvas(){const art=finalCanvas();
+ const W=1200,H=1400,c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.fillStyle='#e9e9ec';x.fillRect(0,0,W,H);
+ const kr=shirtRGB()||[30,30,34];
+ x.fillStyle=`rgb(${kr})`;x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=4;
+ x.beginPath();
+ x.moveTo(430,120);x.quadraticCurveTo(600,215,770,120);
+ x.lineTo(1010,250);x.lineTo(880,520);x.lineTo(840,470);x.lineTo(840,1280);
+ x.lineTo(360,1280);x.lineTo(360,470);x.lineTo(320,520);x.lineTo(190,250);
+ x.closePath();x.fill();x.stroke();
+ const grad=x.createLinearGradient(360,0,840,0);
+ grad.addColorStop(0,'rgba(0,0,0,.16)');grad.addColorStop(.5,'rgba(255,255,255,.05)');grad.addColorStop(1,'rgba(0,0,0,.16)');
+ x.fillStyle=grad;x.fill();
+ const aw=430,ah=aw*art.height/art.width;
+ x.drawImage(art,(W-aw)/2,430,aw,Math.min(ah,620));
+ return c;}
+$('mockBtn').onclick=()=>{if(!base)return;const c=mockupCanvas();
+ const img=$('mockPrev');img.src=c.toDataURL('image/png');img.style.display='block';
+ c.toBlob(b=>download(b,name+'-mockup-camisa.png'),'image/png');};
+$('gangBtn').onclick=async()=>{if(!base)return;$('gangBtn').disabled=true;
+ try{const items=[];
+  if(batchFiles.length>1){for(const f of batchFiles){const c=await loadOne(f,false);
+    if(c)items.push(finalCanvas(c));}}
+  else{const art=finalCanvas();const n=Core.clamp(+$('gangCopies').value||1,1,50);
+   for(let i=0;i<n;i++)items.push(art);}
+  const filmW=Math.round(Core.clamp(+$('gangWidth').value||30,10,60)/2.54*300);
+  const gap=Math.round(0.5/2.54*300);
+  const layout=Core.gangLayout(items.map(c=>({w:c.width,h:c.height,src:c})),filmW,gap);
+  const sheet=document.createElement('canvas');sheet.width=filmW;sheet.height=layout.height;
+  const x=sheet.getContext('2d');
+  for(const p of layout.placed)x.drawImage(p.src,p.x,p.y);
+  const lenCm=(layout.height/300*2.54).toFixed(1).replace('.',',');
+  $('check').innerHTML=`<span class="ok"><b>Gang sheet pronta:</b> ${items.length} artes em filme de ${$('gangWidth').value} cm × ${lenCm} cm de comprimento, 300 DPI.</span>`;
+  download(await png300(sheet),name+'-gang-sheet.png');
+ }finally{$('gangBtn').disabled=false;}};
+$('underBtn').onclick=async()=>{if(!base)return;
+ const{data,w,h}=finalData(false);
+ const out=Core.underbase(data,w,h,+$('choke').value);
+ const c=document.createElement('canvas');c.width=w;c.height=h;
+ c.getContext('2d').putImageData(new ImageData(out,w,h),0,0);
+ download(await png300(c),name+'-base-branca.png');};
+$('sepBtn').onclick=async()=>{if(!base)return;$('sepBtn').disabled=true;
+ try{const{data,w,h}=finalData(false);
+  const{palette:pal,labels}=Core.quantize(data,w,h,6);
+  let n=0;
+  for(let k=0;k<pal.length;k++){const out=new Uint8ClampedArray(w*h*4);let any=0;
+   for(let i=0;i<w*h;i++)if(labels[i]===k){out[i*4+3]=255;any++;}
+   if(!any)continue;n++;
+   const c=document.createElement('canvas');c.width=w;c.height=h;
+   c.getContext('2d').putImageData(new ImageData(out,w,h),0,0);
+   download(await png300(c),`${name}-separacao-cor${n}.png`);
+   await new Promise(r=>setTimeout(r,450));}
+  $('check').innerHTML=`<span class="ok"><b>Separação pronta:</b> ${n} arquivos, um por cor principal (preto = onde aquela cor imprime).</span>`;
+ }finally{$('sepBtn').disabled=false;}};
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))
+ navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.Halftone={Core,gotoStep};
+}
+</script></body></html>
